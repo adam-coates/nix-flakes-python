@@ -7,11 +7,19 @@
   };
 
   outputs =
-    inputs:
-    inputs.flake-utils.lib.eachDefaultSystem (
+    {
+      self,
+      nixpkgs,
+      flake-utils,
+    }:
+    flake-utils.lib.eachDefaultSystem (
       system:
       let
-        pkgs = inputs.nixpkgs.legacyPackages.${system};
+        pkgs = import nixpkgs { inherit system; };
+        pythonLibs = pkgs.lib.makeLibraryPath [
+          pkgs.stdenv.cc.cc
+          pkgs.zlib
+        ];
       in
       {
         devShells.default = pkgs.mkShell {
@@ -23,6 +31,7 @@
 
           shellHook = ''
             export UV_NO_MANAGED_PYTHON=1
+            export LD_LIBRARY_PATH="${pythonLibs}:''${LD_LIBRARY_PATH:-}"
           '';
         };
       }
