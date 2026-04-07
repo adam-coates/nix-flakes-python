@@ -16,9 +16,14 @@
       {
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
+            python313
             uv
             ruff
           ];
+
+          shellHook = ''
+            export UV_NO_MANAGED_PYTHON=1
+          '';
         };
       }
     );
